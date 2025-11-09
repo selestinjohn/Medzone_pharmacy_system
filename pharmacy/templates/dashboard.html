@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block hero_image %}
+<!-- Hide hero image on dashboard -->
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto p-4">
+  <h2 class="text-2xl font-semibold mb-4">Sales Overview</h2>
+
+  <div class="mb-4 flex items-center gap-4">
+    <label for="rangeSelect" class="font-medium">View:</label>
+    <select id="rangeSelect" class="border rounded p-2">
+      <option value="daily">Daily (last 30 days)</option>
+      <option value="weekly">Weekly (last 12 weeks)</option>
+      <option value="monthly">Monthly (last 12 months)</option>
+    </select>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-4">
+    <canvas id="salesChart" width="1000" height="400"></canvas>
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Parse datasets passed from view
+const dailyLabels = JSON.parse('{{ daily_labels_json|escapejs }}');
+const dailyData = JSON.parse('{{ daily_data_json|escapejs }}');
+
+const weeklyLabels = JSON.parse('{{ weekly_labels_json|escapejs }}');
+const weeklyData = JSON.parse('{{ weekly_data_json|escapejs }}');
+
+const monthlyLabels = JSON.parse('{{ monthly_labels_json|escapejs }}');
+const monthlyData = JSON.parse('{{ monthly_data_json|escapejs }}');
+
+// initial dataset (daily)
+let currentLabels = dailyLabels;
+let currentData = dailyData;
+
+const ctx = document.getElementById('salesChart').getContext('2d');
+
+const chartConfig = {
+  type: 'bar',
+  data: {
+    labels: currentLabels,
+    datasets: [{
+      label: 'Sales (Total)',
+      data: currentData,
+      borderWidth: 1,
+      // don't set colors explicitly; Chart.js will default
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      tooltip: {
+        enabled: true,
+        callbacks: {
+          label: function(context) {
+            let value = context.raw || 0;
+            return 'Total: $' + parseFloat(value).toFixed(2);
+          }
+        }
+      },
+      legend: {
+        display: false
+      }
+    },
+    scales: {
+      x: {
+        ticks: {
+          maxRotation: 45,
+          minRotation: 0,
+          autoSkip: true,
+          maxTicksLimit: 12
+        }
+      },
+      y: {
+        beginAtZero: true,
+        ticks: {
+          callback: function(value){ return '$' + value; }
+        }
+      }
+    },
+    animation: {
+      duration: 600
+    }
+  }
+};
+
+const salesChart = new Chart(ctx, chartConfig);
+
+// handle selection change
+document.getElementById('rangeSelect').addEventListener('change', function(e) {
+  const val = e.target.value;
+  let labels, data;
+  if (val === 'daily') {
+    labels = dailyLabels;
+    data = dailyData;
+    salesChart.options.scales.x.ticks.maxTicksLimit = 12;
+  } else if (val === 'weekly') {
+    labels = weeklyLabels;
+    data = weeklyData;
+    salesChart.options.scales.x.ticks.maxTicksLimit = 12;
+  } else { // monthly
+    labels = monthlyLabels;
+    data = monthlyData;
+    salesChart.options.scales.x.ticks.maxTicksLimit = 12;
+  }
+
+  // Update chart data
+  salesChart.data.labels = labels;
+  salesChart.data.datasets[0].data = data;
+  salesChart.update();
+});
+</script>
+{% endblock %}
+
+

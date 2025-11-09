@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto mt-10 p-8 space-y-10">
+
+    <h2 class="text-4xl font-bold text-center text-teal-700">💊 Pharmacy Sales & Stock Management</h2>
+
+    {% if messages %}
+    <div class="space-y-2 mt-4">
+        {% for message in messages %}
+        <div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="grid md:grid-cols-2 gap-10 mt-8">
+
+        <!-- 🛍️ Sale Form -->
+        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">🛍️ Record Sale</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ sale_form.as_p }}
+                <button type="submit" name="add_sale"
+                    class="w-full mt-4 bg-teal-600 text-white py-3 rounded-lg hover:bg-teal-700 transition">
+                    Record Sale
+                </button>
+            </form>
+        </div>
+
+        <!-- 📦 Stock Adjustment Form -->
+        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">📦 Adjust Stock / Add Medicine</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ stock_form.as_p }}
+                <button type="submit" name="add_stock"
+                    class="w-full mt-4 bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 transition">
+                    Update Stock
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

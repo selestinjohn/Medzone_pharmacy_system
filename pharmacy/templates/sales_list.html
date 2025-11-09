@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block hero_image %}{% endblock %}
+
+{% block content %}
+<h2 class="text-2xl font-bold text-teal-600 mb-6">All Sales & Stock</h2>
+
+<!-- Sales Table -->
+<div class="overflow-x-auto mb-6">
+    <h3 class="font-semibold mb-2">Sales</h3>
+    <table class="min-w-full bg-white shadow-lg rounded-xl">
+        <thead class="bg-teal-600 text-white">
+            <tr>
+                <th>Medicine</th>
+      <th>Quantity</th>
+      <th>Buying Price</th>
+      <th>Selling Price</th>
+      <th>Total</th>
+      <th>Profit</th>
+      <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr class="border-b hover:bg-gray-100">
+                <td>{{ sale.medicine_name.name }}</td>
+                <td>{{ sale.quantity }}</td>
+                <td>{{ sale.buying_price }}</td>
+                <td>{{ sale.selling_price }}</td>
+                <td>{{ sale.total }}</td>
+                <td>{{ sale.profit }}</td>
+                <td>{{ sale.created_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+
+          <tfoot class="bg-gray-100 font-semibold">
+            <tr>
+                <td colspan="5" class="text-right">Total Profit (Today):</td>
+                <td colspan="2" class="text-green-700">
+                    ${{ total_profit_today }}
+                </td>
+            </tr>
+        </tfoot>
+        
+    </table>
+
+</div>
+
+<!-- Stock Table -->
+<div class="overflow-x-auto">
+    <h3 class="font-semibold mb-2">Stock List</h3>
+    <table class="min-w-full bg-white shadow-lg rounded-xl">
+        <thead class="bg-orange-600 text-white">
+            <tr>
+                <th>Medicine</th><th>Code</th><th>Price</th><th>Stock</th><th>Reorder Level</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in stock_items %}
+<tr class="border-b hover:bg-gray-100 {% if item.stock <= 5 %}bg-red-100{% endif %}">
+    <td>{{ item.medicine_name__name }}</td>
+    <td class="text-center">—</td>
+    <td class="text-center">—</td>
+    <td class="text-center">{{ item.stock }}</td>
+    <td class="text-center">5</td>
+</tr>
+{% empty %}
+<tr><td colspan="5" class="text-center py-4 text-gray-500">No stock items</td></tr>
+{% endfor %}
+
+        </tbody>
+    </table>
+</div>
+{% endblock %}
